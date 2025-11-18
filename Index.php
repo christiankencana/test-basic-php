@@ -1,5 +1,4 @@
 <?php
-// filepath: index.php
 
 // Autoload classes
 spl_autoload_register(function ($class) {

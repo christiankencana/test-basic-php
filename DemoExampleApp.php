@@ -4,101 +4,81 @@ class User
 {
     public string $username;
     public string $password;
-    public string $role;
     
-    public function __construct(string $username = '', string $password = '', string $role = '')
+    public function __construct(string $username, string $password)
     {
         $this->username = $username;
         $this->password = $password;
-        $this->role = $role;
     }
 }
 
 class DemoExampleApp
 {
-    private static array $users;
+    private static array $users = [];
     private static ?User $currentUser = null;
     
     public static function run(): void
     {
         self::initUsers();
-        
-        while (true) {
-            if (self::$currentUser === null) {
-                self::showLoginMenu();
-            } else {
-                self::showMainMenu();
-            }
-        }
+        self::startApp();
     }
     
     private static function initUsers(): void
     {
         self::$users = [
-            new User("admin", "admin123", "Admin"),
-            new User("user", "user123", "User")
+            new User("admin", "123456"),
+            new User("john", "password"),
+            new User("jane", "qwerty")
         ];
     }
     
-    private static function showLoginMenu(): void
+    private static function startApp(): void
+    {
+        if (self::$currentUser === null) {
+            self::login();
+        } else {
+            self::showMenu();
+        }
+    }
+    
+    private static function login(): void
     {
         self::clearScreen();
-        echo "╔════════════════════════════════╗" . PHP_EOL;
-        echo "║           Example App          ║" . PHP_EOL;
-        echo "╚════════════════════════════════╝" . PHP_EOL;
-        echo PHP_EOL;
-        
+        echo "=== LOGIN ===" . PHP_EOL;
         echo "Username: ";
         $username = trim(fgets(STDIN));
         
         echo "Password: ";
         $password = trim(fgets(STDIN));
         
-        $user = self::findUser($username, $password);
-        
-        if ($user !== null) {
-            self::$currentUser = $user;
-            echo PHP_EOL . "✓ Login berhasil! Selamat datang, {$user->username} ({$user->role})" . PHP_EOL;
-            echo "Tekan Enter untuk lanjut..." . PHP_EOL;
-            fgets(STDIN);
-        } else {
-            echo PHP_EOL . "✗ Username atau password salah!" . PHP_EOL;
-            echo "Tekan Enter untuk coba lagi..." . PHP_EOL;
-            fgets(STDIN);
-        }
-    }
-    
-    private static function findUser(string $username, string $password): ?User
-    {
+        // Find user
         foreach (self::$users as $user) {
             if ($user->username === $username && $user->password === $password) {
-                return $user;
+                self::$currentUser = $user;
+                echo "Welcome, {$username}!" . PHP_EOL;
+                echo "Press Enter to continue..." . PHP_EOL;
+                fgets(STDIN);
+                self::showMenu();
+                return;
             }
         }
-        return null;
+        
+        echo "Invalid username or password!" . PHP_EOL;
+        echo "Press Enter to try again..." . PHP_EOL;
+        fgets(STDIN);
+        self::login(); // Recursively call login again
     }
     
-    private static function showMainMenu(): void
+    private static function showMenu(): void
     {
         self::clearScreen();
-        $role = str_pad(self::$currentUser->role, 15);
-        echo "╔════════════════════════════════╗" . PHP_EOL;
-        echo "║  Menu Utama - {$role}║" . PHP_EOL;
-        echo "╚════════════════════════════════╝" . PHP_EOL;
-        echo "User: " . self::$currentUser->username . PHP_EOL;
-        echo PHP_EOL;
-        echo "1. Lihat Profil" . PHP_EOL;
-        echo "2. Data Karyawan" . PHP_EOL;
-        
-        if (self::$currentUser->role === "Admin") {
-            echo "3. Kelola User (Admin)" . PHP_EOL;
-            echo "4. Laporan (Admin)" . PHP_EOL;
-        }
-        
-        echo "5. Ganti Password" . PHP_EOL;
+        echo "=== MAIN MENU - Hello " . self::$currentUser->username . " ===" . PHP_EOL;
+        echo "1. View Profile" . PHP_EOL;
+        echo "2. Change Password" . PHP_EOL;
+        echo "3. View Users List" . PHP_EOL;
+        echo "4. About System" . PHP_EOL;
         echo "0. Logout" . PHP_EOL;
-        echo PHP_EOL;
-        echo "Pilih menu: ";
+        echo "Select option: ";
         
         $choice = trim(fgets(STDIN));
         self::processMenu($choice);
@@ -110,100 +90,88 @@ class DemoExampleApp
         
         switch ($choice) {
             case "1":
-                self::showProfile();
+                self::viewProfile();
                 break;
             case "2":
-                self::showEmployeeData();
-                break;
-            case "3":
-                if (self::$currentUser->role === "Admin") {
-                    self::manageUsers();
-                } else {
-                    echo "✗ Akses ditolak! Menu hanya untuk Admin." . PHP_EOL;
-                }
-                break;
-            case "4":
-                if (self::$currentUser->role === "Admin") {
-                    self::showReports();
-                } else {
-                    echo "✗ Akses ditolak! Menu hanya untuk Admin." . PHP_EOL;
-                }
-                break;
-            case "5":
                 self::changePassword();
                 break;
+            case "3":
+                self::viewUsersList();
+                break;
+            case "4":
+                self::aboutSystem();
+                break;
             case "0":
-                self::$currentUser = null;
-                echo "✓ Logout berhasil!" . PHP_EOL;
-                echo "Tekan Enter untuk lanjut..." . PHP_EOL;
-                fgets(STDIN);
+                self::logout();
                 return;
             default:
-                echo "✗ Pilihan tidak valid!" . PHP_EOL;
+                echo "Invalid option!" . PHP_EOL;
                 break;
         }
         
-        echo PHP_EOL . "Tekan Enter untuk kembali..." . PHP_EOL;
+        echo PHP_EOL . "Press Enter to continue..." . PHP_EOL;
         fgets(STDIN);
+        self::showMenu(); // Return to menu
     }
     
-    private static function showProfile(): void
+    private static function viewProfile(): void
     {
-        echo "═══ PROFIL USER ═══" . PHP_EOL;
+        echo "=== USER PROFILE ===" . PHP_EOL;
         echo "Username: " . self::$currentUser->username . PHP_EOL;
-        echo "Role: " . self::$currentUser->role . PHP_EOL;
-        echo "Status: Aktif" . PHP_EOL;
-    }
-    
-    private static function showEmployeeData(): void
-    {
-        echo "═══ DATA KARYAWAN ═══" . PHP_EOL;
-        echo "1. Andi - Developer - 25 tahun" . PHP_EOL;
-        echo "2. Budi - Designer - 28 tahun" . PHP_EOL;
-        echo "3. Citra - Manager - 32 tahun" . PHP_EOL;
-    }
-    
-    private static function manageUsers(): void
-    {
-        echo "═══ KELOLA USER (ADMIN) ═══" . PHP_EOL;
-        echo "Total User Terdaftar: " . count(self::$users) . PHP_EOL;
-        echo PHP_EOL;
-        foreach (self::$users as $user) {
-            echo "- {$user->username} ({$user->role})" . PHP_EOL;
-        }
-    }
-    
-    private static function showReports(): void
-    {
-        echo "═══ LAPORAN (ADMIN) ═══" . PHP_EOL;
-        echo "Laporan Bulanan: November 2025" . PHP_EOL;
-        echo "Total Transaksi: 150" . PHP_EOL;
-        echo "Pendapatan: Rp 50.000.000" . PHP_EOL;
+        echo "Status: Active" . PHP_EOL;
+        echo "Login Time: " . date('Y-m-d H:i:s') . PHP_EOL;
     }
     
     private static function changePassword(): void
     {
-        echo "═══ GANTI PASSWORD ═══" . PHP_EOL;
-        echo "Password Lama: ";
-        $oldPass = trim(fgets(STDIN));
+        echo "=== CHANGE PASSWORD ===" . PHP_EOL;
+        echo "Current Password: ";
+        $oldPassword = trim(fgets(STDIN));
         
-        if ($oldPass === self::$currentUser->password) {
-            echo "Password Baru: ";
-            $newPass = trim(fgets(STDIN));
-            self::$currentUser->password = $newPass;
-            echo "✓ Password berhasil diubah!" . PHP_EOL;
+        if ($oldPassword === self::$currentUser->password) {
+            echo "New Password: ";
+            $newPassword = trim(fgets(STDIN));
+            self::$currentUser->password = $newPassword;
+            echo "Password changed successfully!" . PHP_EOL;
         } else {
-            echo "✗ Password lama salah!" . PHP_EOL;
+            echo "Wrong current password!" . PHP_EOL;
         }
+    }
+    
+    private static function viewUsersList(): void
+    {
+        echo "=== USERS LIST ===" . PHP_EOL;
+        echo "Total Users: " . count(self::$users) . PHP_EOL;
+        echo PHP_EOL;
+        
+        foreach (self::$users as $index => $user) {
+            echo ($index + 1) . ". " . $user->username . PHP_EOL;
+        }
+    }
+    
+    private static function aboutSystem(): void
+    {
+        echo "=== ABOUT SYSTEM ===" . PHP_EOL;
+        echo "Simple Login System v1.0" . PHP_EOL;
+        echo "Created for Interview Demo" . PHP_EOL;
+        echo "Current Date: " . date('Y-m-d') . PHP_EOL;
+        echo "Language: PHP" . PHP_EOL;
+    }
+    
+    private static function logout(): void
+    {
+        self::$currentUser = null;
+        echo "Logged out successfully!" . PHP_EOL;
+        echo "Press Enter to continue..." . PHP_EOL;
+        fgets(STDIN);
+        self::startApp(); // Restart the app
     }
     
     private static function clearScreen(): void
     {
-        // Windows
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
             system('cls');
         } else {
-            // Linux/Mac
             system('clear');
         }
     }
