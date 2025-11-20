@@ -34,14 +34,40 @@ spl_autoload_register(function ($class) {
 // echo PHP_EOL;
 
 // Demo 5: Sorting
-// $arr1 = [64, 34, 25, 12, 22, 11, 90];
-// DemoSorting::bubbleSortAsc($arr1);
-// echo "Sort Asc: " . implode(", ", $arr1) . PHP_EOL;
-// echo PHP_EOL;
+$arr1 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::bubbleSortAsc($arr1);
+$arr1 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::bubbleSortDesc($arr1);
+
+$arr2 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::quickSortAsc($arr2, 0, count($arr2) - 1);
+echo "Sort Asc: " . implode(", ", $arr2) . PHP_EOL;
+$arr2 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::quickSortDesc($arr2, 0, count($arr2) - 1);
+echo "Sort Desc: " . implode(", ", $arr2) . PHP_EOL;
+
+$arr3 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::mergeSortAsc($arr3, 0, count($arr3) - 1);
+echo "Sort Asc: " . implode(", ", $arr3) . PHP_EOL;
+$arr3 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::mergeSortDesc($arr3, 0, count($arr3) - 1);
+echo "Sort Desc: " . implode(", ", $arr3) . PHP_EOL;
+
+$arr4 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::insertionSortAsc($arr4);
+$arr4 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::insertionSortDesc($arr4);
+
+$arr5 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::selectionSortAsc($arr5);
+$arr5 = [64, 34, 25, 12, 22, 11, 90];
+DemoSorting::selectionSortDesc($arr5);
+
+echo PHP_EOL;
 
 // Demo 6: OOP
 // DemoOOP::run();
 // echo PHP_EOL;
 
 // Demo 7: Menu Login
-DemoExampleApp::run();
+// DemoExampleApp::run();
